@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>场地布置方案生成平台</title>
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <header class="header">
+    <div>
+      <h1>基于 AI 的实地活动与服务群体场地布置方案生成平台</h1>
+      <div class="sub">社工实务辅助工具 · 输入活动与群体信息，自动生成场地布置方案并三维评估</div>
+    </div>
+    <div class="header-actions">
+      <button id="btn-settings">⚙ AI 接口设置</button>
+    </div>
+  </header>
+
+  <nav class="nav">
+    <button class="nav-tab" data-tab="generate">方案生成</button>
+    <button class="nav-tab" data-tab="rules">规则库 / 标签体系</button>
+    <button class="nav-tab" data-tab="scenarios">典型场景测试</button>
+    <button class="nav-tab" data-tab="help">使用说明</button>
+  </nav>
+
+  <main class="main">
+
+    <!-- ========== 方案生成 ========== -->
+    <section id="tab-generate" class="tab-pane">
+      <div class="generate-wrap">
+        <!-- 输入模板（分目标二：必填 + 选填） -->
+        <div class="card form-card">
+          <h3>输入模板</h3>
+          <div class="ai-status" id="ai-status"></div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>活动类型 <span class="req">*</span></label>
+              <select id="activity"></select>
+            </div>
+            <div class="field">
+              <label>服务群体 <span class="req">*</span></label>
+              <select id="group"></select>
+            </div>
+          </div>
+
+          <div class="field">
+            <label>活动目标 <span class="req">*</span></label>
+            <textarea id="goal" placeholder="例如：向社区老年人普及防诈骗知识"></textarea>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label>参与人数 <span class="req">*</span></label>
+              <input id="people" type="number" min="1" placeholder="60" />
+            </div>
+            <div class="field">
+              <label>场地 长(m) <span class="req">*</span></label>
+              <input id="length" type="number" min="1" step="0.1" placeholder="12" />
+            </div>
+          </div>
+          <div class="field-row">
+            <div class="field">
+              <label>场地 宽(m) <span class="req">*</span></label>
+              <input id="width" type="number" min="1" step="0.1" placeholder="8" />
+              <div class="hint">系统将自动核算总面积与人均面积</div>
+            </div>
+            <div class="field">
+              <label>预算（选填）</label>
+              <input id="budget" placeholder="500" />
+            </div>
+          </div>
+
+          <div class="field">
+            <label>现有物资（选填）</label>
+            <textarea id="materials" placeholder="投影、音响、排椅 40 把"></textarea>
+          </div>
+          <div class="field">
+            <label>特殊要求（选填）</label>
+            <textarea id="special" placeholder="老人居多，需预留轮椅位"></textarea>
+          </div>
+
+          <button class="btn btn-primary" id="btn-generate">生成方案</button>
+        </div>
+
+        <!-- 结果区 -->
+        <div id="result-box">
+          <div class="card"><div class="loading">请填写左侧信息并点击「生成方案」，或在「典型场景测试」中套用预设场景。</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========== 规则库 / 标签体系（分目标一、二） ========== -->
+    <section id="tab-rules" class="tab-pane">
+      <div class="card">
+        <h3>分目标一：活动类型 → 布置要素 映射</h3>
+        <div id="mapping-table"></div>
+      </div>
+      <div class="card">
+        <h3>分目标一：服务群体 → 优先级要素与强制规则</h3>
+        <div id="group-priority"></div>
+      </div>
+      <div class="card">
+        <h3>分目标二：分类型规则库</h3>
+        <div id="rules-list"></div>
+      </div>
+    </section>
+
+    <!-- ========== 典型场景测试（分目标三） ========== -->
+    <section id="tab-scenarios" class="tab-pane">
+      <div class="card">
+        <h3>典型服务场景（点击「套用并生成」可直接体验）</h3>
+        <div class="scenario-list" id="scenario-list"></div>
+      </div>
+    </section>
+
+    <!-- ========== 使用说明 ========== -->
+    <section id="tab-help" class="tab-pane">
+      <div class="card help-doc">
+        <h2>平台说明</h2>
+        <p>本平台依据《基于 AI 的实地活动与服务群体场地布置方案生成》项目计划书开发，落地项目的三个分目标：</p>
+        <ol>
+          <li><b>归纳三维映射关系</b>：建立「活动类型 — 服务群体 — 布置要素」映射，转化为机器可读的标签体系（见「规则库 / 标签体系」页）。</li>
+          <li><b>设计输入模板、提示词与规则库</b>：左侧表单区分必填项（人数、场地长宽、活动目标、群体特征）与选填项（预算、现有物资、特殊要求）；提示词采用「角色设定 + 背景输入 + 任务指令 + 防错提醒」结构。</li>
+          <li><b>评估并提升匹配度</b>：从「空间布局与活动目标匹配度」「设施细节与群体特征匹配度」「方案落地可行性」三个维度对生成方案打分，给出改进依据。</li>
+        </ol>
+
+        <h2>两种生成模式</h2>
+        <ul>
+          <li><b>内置规则引擎（默认，离线可用）</b>：基于三维映射与规则库直接生成结构化方案，无需任何配置，开箱即用。</li>
+          <li><b>AI 生成（可选）</b>：点击右上角「⚙ AI 接口设置」，填入 OpenAI 兼容接口地址与密钥后启用，将使用统一提示词调用大模型生成；未正确配置时自动回退到规则引擎。</li>
+        </ul>
+
+        <h2>使用流程</h2>
+        <ol>
+          <li>在「方案生成」页选择活动类型与服务群体，填写必填项。</li>
+          <li>点击「生成方案」，查看分区、座位、动线、无障碍、安全、氛围、物资与预算。</li>
+          <li>查看「三维评估」得分与改进建议，可调整输入后重新生成迭代。</li>
+          <li>可复制方案或打印导出 PDF。社工须复核后再落地，避免刻板印象。</li>
+        </ol>
+
+        <h2>防错原则</h2>
+        <ul>
+          <li>优先满足所选服务群体的无障碍与安全需求，不忽略；</li>
+          <li>方案须在给定场地面积与预算内可落地；</li>
+          <li>避免对特定群体使用刻板印象表述，需求须有依据；</li>
+          <li>信息不足时明确指出，不臆造。</li>
+        </ul>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 设置弹窗 -->
+  <div class="modal-mask" id="settings-modal">
+    <div class="modal">
+      <h3>AI 接口设置（可选）</h3>
+      <p class="muted">留空则使用内置规则引擎，无需联网。配置后优先调用 AI 生成。</p>
+      <div class="field">
+        <label><input type="checkbox" id="use-ai" /> 启用 AI 生成模式</label>
+      </div>
+      <div class="field">
+        <label>接口 Base URL（OpenAI 兼容）</label>
+        <input id="ai-baseurl" placeholder="https://api.openai.com/v1" />
+      </div>
+      <div class="field">
+        <label>API Key</label>
+        <input id="ai-key" type="password" placeholder="sk-..." />
+      </div>
+      <div class="field">
+        <label>模型名称</label>
+        <input id="ai-model" placeholder="gpt-4o-mini" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-ghost" id="settings-close">取消</button>
+        <button class="btn btn-primary" id="settings-save">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="js/vendor/three.min.js"></script>
+  <script src="js/vendor/OrbitControls.js"></script>
+  <script src="js/data.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/visual.js"></script>
+  <script src="js/three-scene.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
